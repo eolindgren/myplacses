@@ -25,15 +25,16 @@ Mobilvanlig Flask-app for att spara plats och anteckning.
 ## Kor appen
 
 - `python run.py`
-- Oppna sedan http://127.0.0.1:5000
+- Oppna sedan https://127.0.0.1:5000
 
 ## Anvand i mobil
 
 1. Starta appen pa datorn.
 2. Ta reda pa datorns lokala IP-adress (t.ex. `ipconfig`).
 3. I mobilen (pa samma wifi), oppna:
-   - `http://DIN-IP-ADRESS:5000`
+   - `https://DIN-IP-ADRESS:5000`
 4. Tillat platsatkomst i mobilens webblasare och spara plats + anteckning.
+5. Forsta gangen far du en certifikatvarning (sjalvsignerat certifikat). Valj att fortsatta till sidan.
 
 Notera: Flask dev-servern i `run.py` ar for utveckling.
 

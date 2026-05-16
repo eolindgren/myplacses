@@ -15,11 +15,30 @@
 
     <section class="card">
       <form id="place-form">
+        <label for="project_id">Projekt</label>
+        <select id="project_id" name="project_id" required>
+          <option value="">Valj projekt...</option>
+        </select>
+
+        <div class="actions">
+          <input id="new_project_name" type="text" placeholder="Nytt projektnamn">
+          <button id="create-project-btn" type="button">Skapa projekt</button>
+        </div>
+
         <label for="place_name">Platsnamn</label>
         <input id="place_name" name="place_name" type="text" placeholder="T.ex. Hemma, Kontor, Cafe" required>
 
         <label for="note">Anteckning</label>
         <textarea id="note" name="note" rows="4" placeholder="Skriv en kort anteckning..."></textarea>
+
+        <details>
+          <summary>Manuell position (om GPS inte fungerar)</summary>
+          <label for="manual_latitude">Latitud</label>
+          <input id="manual_latitude" name="manual_latitude" type="number" step="any" placeholder="t.ex. 57.70887">
+
+          <label for="manual_longitude">Longitud</label>
+          <input id="manual_longitude" name="manual_longitude" type="number" step="any" placeholder="t.ex. 11.97456">
+        </details>
 
         <div class="actions">
           <button id="gps-btn" type="button">Hamta min plats</button>

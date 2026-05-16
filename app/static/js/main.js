@@ -1,6 +1,7 @@
 const state = {
   latitude: null,
   longitude: null,
+  selectedProjectId: null,
 };
 
 const placeForm = document.getElementById("place-form");
@@ -8,29 +9,66 @@ const gpsBtn = document.getElementById("gps-btn");
 const locationStatus = document.getElementById("location-status");
 const latestBox = document.getElementById("latest");
 const historyList = document.getElementById("history");
+const projectSelect = document.getElementById("project_id");
+const newProjectNameInput = document.getElementById("new_project_name");
+const createProjectBtn = document.getElementById("create-project-btn");
 
 function renderEntry(entry) {
   const mapsUrl = `https://www.google.com/maps?q=${entry.latitude},${entry.longitude}`;
+  const projectText = entry.project_name ? `<div class="meta">Projekt: ${entry.project_name}</div>` : "";
   const noteText = entry.note ? `<p>${entry.note}</p>` : "<p>Ingen anteckning.</p>";
   return `
     <strong>${entry.place_name}</strong>
+    ${projectText}
     ${noteText}
     <div class="meta">Lat: ${entry.latitude.toFixed(5)}, Lng: ${entry.longitude.toFixed(5)} | ${entry.created_at}</div>
     <p><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Oppna i Google Maps</a></p>
   `;
 }
 
+async function loadProjects() {
+  const response = await fetch("/api/projects");
+  if (!response.ok) {
+    locationStatus.textContent = "Kunde inte hamta projektlistan.";
+    return;
+  }
+
+  const projects = await response.json();
+  projectSelect.innerHTML = "<option value=\"\">Valj projekt...</option>";
+
+  projects.forEach((project) => {
+    const option = document.createElement("option");
+    option.value = String(project.id);
+    option.textContent = project.name;
+    projectSelect.appendChild(option);
+  });
+
+  if (!state.selectedProjectId && projects.length > 0) {
+    state.selectedProjectId = Number(projects[0].id);
+    projectSelect.value = String(projects[0].id);
+  }
+}
+
 async function loadData() {
-  const latestRes = await fetch("/api/location");
+  if (!state.selectedProjectId) {
+    latestBox.textContent = "Valj eller skapa ett projekt for att se sparade platser.";
+    historyList.innerHTML = "";
+    return;
+  }
+
+  const query = `?project_id=${state.selectedProjectId}`;
+  const latestRes = await fetch(`/api/location${query}`);
   if (latestRes.ok) {
     const latest = await latestRes.json();
     if (latest) {
       latestBox.innerHTML = renderEntry(latest);
       latestBox.classList.remove("latest-empty");
+    } else {
+      latestBox.textContent = "Ingen plats sparad for valt projekt an.";
     }
   }
 
-  const historyRes = await fetch("/api/locations");
+  const historyRes = await fetch(`/api/locations${query}`);
   if (!historyRes.ok) {
     return;
   }
@@ -44,7 +82,41 @@ async function loadData() {
   });
 }
 
+async function createProject() {
+  const name = String(newProjectNameInput.value || "").trim();
+  if (!name) {
+    locationStatus.textContent = "Ange ett projektnamn.";
+    return;
+  }
+
+  const response = await fetch("/api/projects", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ name }),
+  });
+
+  if (!response.ok) {
+    locationStatus.textContent = "Kunde inte skapa projekt. Namnet kanske redan finns.";
+    return;
+  }
+
+  const project = await response.json();
+  newProjectNameInput.value = "";
+  await loadProjects();
+  state.selectedProjectId = Number(project.id);
+  projectSelect.value = String(project.id);
+  locationStatus.textContent = "Projekt skapat.";
+  await loadData();
+}
+
 function fetchLocation() {
+  if (!window.isSecureContext) {
+    locationStatus.textContent = "Mobilens webblasare blockerar GPS pa osaker anslutning (http). Anvand https eller fyll i manuell position.";
+    return;
+  }
+
   if (!navigator.geolocation) {
     locationStatus.textContent = "Din enhet stodjer inte geolokation.";
     return;
@@ -58,7 +130,13 @@ function fetchLocation() {
       locationStatus.textContent = `Position hamtad: ${state.latitude.toFixed(5)}, ${state.longitude.toFixed(5)}`;
     },
     (error) => {
-      locationStatus.textContent = `Kunde inte hamta position (${error.message}).`;
+      const errorTextByCode = {
+        1: "Platsatkomst nekades. Tillat plats i webblasaren.",
+        2: "Platsinformation ar inte tillganglig just nu.",
+        3: "Timeout vid hamtning av position. Forsok igen.",
+      };
+      const hint = errorTextByCode[error.code] || "Okant fel vid hamtning av position.";
+      locationStatus.textContent = `${hint} Du kan ocksa fylla i manuell position.`;
     },
     {
       enableHighAccuracy: true,
@@ -71,13 +149,27 @@ function fetchLocation() {
 async function savePlace(event) {
   event.preventDefault();
 
+  const formData = new FormData(placeForm);
+  const manualLatitude = String(formData.get("manual_latitude") || "").trim();
+  const manualLongitude = String(formData.get("manual_longitude") || "").trim();
+
+  if (manualLatitude && manualLongitude) {
+    state.latitude = Number.parseFloat(manualLatitude);
+    state.longitude = Number.parseFloat(manualLongitude);
+  }
+
   if (state.latitude === null || state.longitude === null) {
-    locationStatus.textContent = "Tryck pa 'Hamta min plats' innan du sparar.";
+    locationStatus.textContent = "Tryck pa 'Hamta min plats' eller fyll i manuell position innan du sparar.";
     return;
   }
 
-  const formData = new FormData(placeForm);
+  if (Number.isNaN(state.latitude) || Number.isNaN(state.longitude)) {
+    locationStatus.textContent = "Manuell position maste vara giltiga siffror.";
+    return;
+  }
+
   const payload = {
+    project_id: state.selectedProjectId,
     place_name: String(formData.get("place_name") || "").trim(),
     note: String(formData.get("note") || "").trim(),
     latitude: state.latitude,
@@ -104,5 +196,14 @@ async function savePlace(event) {
 
 gpsBtn.addEventListener("click", fetchLocation);
 placeForm.addEventListener("submit", savePlace);
+createProjectBtn.addEventListener("click", createProject);
+projectSelect.addEventListener("change", async () => {
+  const selected = String(projectSelect.value || "").trim();
+  state.selectedProjectId = selected ? Number(selected) : null;
+  await loadData();
+});
 
-loadData();
+(async () => {
+  await loadProjects();
+  await loadData();
+})();
