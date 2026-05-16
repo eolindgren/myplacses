@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>myplacses</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="app-shell">
+    <header>
+      <h1>myplacses</h1>
+      <p class="sub">Spara var du ar och lagg till en anteckning.</p>
+    </header>
+
+    <section class="card">
+      <form id="place-form">
+        <label for="place_name">Platsnamn</label>
+        <input id="place_name" name="place_name" type="text" placeholder="T.ex. Hemma, Kontor, Cafe" required>
+
+        <label for="note">Anteckning</label>
+        <textarea id="note" name="note" rows="4" placeholder="Skriv en kort anteckning..."></textarea>
+
+        <div class="actions">
+          <button id="gps-btn" type="button">Hamta min plats</button>
+          <button type="submit">Spara plats</button>
+        </div>
+
+        <p id="location-status" class="status">Ingen plats hamtad an.</p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Senaste sparade plats</h2>
+      <div id="latest" class="latest-empty">Ingen plats sparad an.</div>
+    </section>
+
+    <section class="card">
+      <h2>Historik</h2>
+      <ul id="history" class="history-list"></ul>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

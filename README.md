@@ -1,6 +1,6 @@
 # myplacses
 
-Ett minimalt Flask-projekt med teststomme.
+Mobilvanlig Flask-app for att spara plats och anteckning.
 
 ## Krav
 
@@ -15,10 +15,27 @@ Ett minimalt Flask-projekt med teststomme.
 3. Installera beroenden:
    - `pip install -r requirements.txt`
 
+## Funktioner
+
+- Mobilvanligt grannssnitt (fungerar i mobilens webblasare)
+- Hamta aktuell GPS-position via webblasaren
+- Spara platsnamn + anteckning
+- Visa senaste plats och historik
+
 ## Kor appen
 
 - `python run.py`
 - Oppna sedan http://127.0.0.1:5000
+
+## Anvand i mobil
+
+1. Starta appen pa datorn.
+2. Ta reda pa datorns lokala IP-adress (t.ex. `ipconfig`).
+3. I mobilen (pa samma wifi), oppna:
+   - `http://DIN-IP-ADRESS:5000`
+4. Tillat platsatkomst i mobilens webblasare och spara plats + anteckning.
+
+Notera: Flask dev-servern i `run.py` ar for utveckling.
 
 ## Kor tester
 

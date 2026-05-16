@@ -1,0 +1,123 @@
+:root {
+  --bg-1: #f3f5f7;
+  --bg-2: #d9e6ed;
+  --ink: #122026;
+  --muted: #4d6069;
+  --card: rgba(255, 255, 255, 0.9);
+  --line: #c7d8df;
+  --accent: #0f766e;
+  --accent-2: #0b5f58;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at top left, #ffffff, var(--bg-1) 45%, var(--bg-2));
+  min-height: 100vh;
+}
+
+.app-shell {
+  width: min(760px, 100% - 1.25rem);
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+}
+
+header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+
+.sub {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  margin-top: 0.9rem;
+  box-shadow: 0 8px 20px rgba(18, 32, 38, 0.08);
+}
+
+label {
+  display: block;
+  margin: 0.6rem 0 0.25rem;
+  font-weight: 600;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem;
+  background: #fff;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-2);
+}
+
+.status {
+  color: var(--muted);
+  margin-top: 0.7rem;
+}
+
+.history-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.history-list li {
+  border-top: 1px solid var(--line);
+  padding: 0.7rem 0;
+}
+
+.history-list li:first-child {
+  border-top: 0;
+}
+
+.meta {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+  }
+}
