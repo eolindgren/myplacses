@@ -10,14 +10,14 @@
   <main class="app-shell">
     <header>
       <h1>myplacses</h1>
-      <p class="sub">Spara var du ar och lagg till en anteckning.</p>
+      <p class="sub">Spara var du är och lägg till en anteckning.</p>
     </header>
 
     <section class="card">
       <form id="place-form">
         <label for="project_id">Projekt</label>
         <select id="project_id" name="project_id" required>
-          <option value="">Valj projekt...</option>
+          <option value="">Välj projekt...</option>
         </select>
 
         <div class="actions">
@@ -26,7 +26,7 @@
         </div>
 
         <label for="place_name">Platsnamn</label>
-        <input id="place_name" name="place_name" type="text" placeholder="T.ex. Hemma, Kontor, Cafe" required>
+        <input id="place_name" name="place_name" type="text" placeholder="T.ex. Hemma, Kontor, Café" required>
 
         <label for="note">Anteckning</label>
         <textarea id="note" name="note" rows="4" placeholder="Skriv en kort anteckning..."></textarea>
@@ -41,22 +41,17 @@
         </details>
 
         <div class="actions">
-          <button id="gps-btn" type="button">Hamta min plats</button>
+          <button id="gps-btn" type="button">Hämta min plats</button>
           <button type="submit">Spara plats</button>
         </div>
 
-        <p id="location-status" class="status">Ingen plats hamtad an.</p>
+        <p id="location-status" class="status">Ingen plats hämtad än.</p>
       </form>
     </section>
 
     <section class="card">
-      <h2>Senaste sparade plats</h2>
-      <div id="latest" class="latest-empty">Ingen plats sparad an.</div>
-    </section>
-
-    <section class="card">
-      <h2>Historik</h2>
-      <ul id="history" class="history-list"></ul>
+      <h2>Platser i valt projekt</h2>
+      <ul id="places" class="history-list"></ul>
     </section>
   </main>
 

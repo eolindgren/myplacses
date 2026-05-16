@@ -2,7 +2,7 @@ from app import create_app
 
 
 def test_index_route_returns_200() -> None:
-    app = create_app()
+    app = create_app(test_config={"TESTING": True, "DATABASE": ":memory:"})
     client = app.test_client()
 
     response = client.get("/")
@@ -11,8 +11,14 @@ def test_index_route_returns_200() -> None:
     assert b"myplacses" in response.data
 
 
-def test_can_save_and_fetch_latest_place() -> None:
-    app = create_app()
+def test_can_save_and_fetch_latest_place(tmp_path) -> None:
+    database_path = tmp_path / "test.sqlite"
+    app = create_app(
+        test_config={
+            "TESTING": True,
+            "DATABASE": str(database_path),
+        }
+    )
     client = app.test_client()
 
     project_response = client.post("/api/projects", json={"name": "Projekt A"})

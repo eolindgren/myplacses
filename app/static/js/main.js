@@ -7,8 +7,7 @@ const state = {
 const placeForm = document.getElementById("place-form");
 const gpsBtn = document.getElementById("gps-btn");
 const locationStatus = document.getElementById("location-status");
-const latestBox = document.getElementById("latest");
-const historyList = document.getElementById("history");
+const placesList = document.getElementById("places");
 const projectSelect = document.getElementById("project_id");
 const newProjectNameInput = document.getElementById("new_project_name");
 const createProjectBtn = document.getElementById("create-project-btn");
@@ -22,19 +21,19 @@ function renderEntry(entry) {
     ${projectText}
     ${noteText}
     <div class="meta">Lat: ${entry.latitude.toFixed(5)}, Lng: ${entry.longitude.toFixed(5)} | ${entry.created_at}</div>
-    <p><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Oppna i Google Maps</a></p>
+    <p><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Öppna i Google Maps</a></p>
   `;
 }
 
 async function loadProjects() {
   const response = await fetch("/api/projects");
   if (!response.ok) {
-    locationStatus.textContent = "Kunde inte hamta projektlistan.";
+    locationStatus.textContent = "Kunde inte hämta projektlistan.";
     return;
   }
 
   const projects = await response.json();
-  projectSelect.innerHTML = "<option value=\"\">Valj projekt...</option>";
+  projectSelect.innerHTML = "<option value=\"\">Välj projekt...</option>";
 
   projects.forEach((project) => {
     const option = document.createElement("option");
@@ -51,34 +50,32 @@ async function loadProjects() {
 
 async function loadData() {
   if (!state.selectedProjectId) {
-    latestBox.textContent = "Valj eller skapa ett projekt for att se sparade platser.";
-    historyList.innerHTML = "";
+    placesList.innerHTML = "";
+    const li = document.createElement("li");
+    li.textContent = "Välj eller skapa ett projekt för att se sparade platser.";
+    placesList.appendChild(li);
     return;
   }
 
   const query = `?project_id=${state.selectedProjectId}`;
-  const latestRes = await fetch(`/api/location${query}`);
-  if (latestRes.ok) {
-    const latest = await latestRes.json();
-    if (latest) {
-      latestBox.innerHTML = renderEntry(latest);
-      latestBox.classList.remove("latest-empty");
-    } else {
-      latestBox.textContent = "Ingen plats sparad for valt projekt an.";
-    }
-  }
-
-  const historyRes = await fetch(`/api/locations${query}`);
-  if (!historyRes.ok) {
+  const placesRes = await fetch(`/api/locations${query}`);
+  if (!placesRes.ok) {
     return;
   }
-  const history = await historyRes.json();
-  historyList.innerHTML = "";
+  const places = await placesRes.json();
+  placesList.innerHTML = "";
 
-  history.forEach((entry) => {
+  if (places.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "Inga platser sparade för valt projekt än.";
+    placesList.appendChild(li);
+    return;
+  }
+
+  places.forEach((entry) => {
     const li = document.createElement("li");
     li.innerHTML = renderEntry(entry);
-    historyList.appendChild(li);
+    placesList.appendChild(li);
   });
 }
 
@@ -113,30 +110,30 @@ async function createProject() {
 
 function fetchLocation() {
   if (!window.isSecureContext) {
-    locationStatus.textContent = "Mobilens webblasare blockerar GPS pa osaker anslutning (http). Anvand https eller fyll i manuell position.";
+    locationStatus.textContent = "Mobilens webbläsare blockerar GPS på osäker anslutning (http). Använd https eller fyll i manuell position.";
     return;
   }
 
   if (!navigator.geolocation) {
-    locationStatus.textContent = "Din enhet stodjer inte geolokation.";
+    locationStatus.textContent = "Din enhet stödjer inte geolokation.";
     return;
   }
 
-  locationStatus.textContent = "Hamtar position...";
+  locationStatus.textContent = "Hämtar position...";
   navigator.geolocation.getCurrentPosition(
     (position) => {
       state.latitude = position.coords.latitude;
       state.longitude = position.coords.longitude;
-      locationStatus.textContent = `Position hamtad: ${state.latitude.toFixed(5)}, ${state.longitude.toFixed(5)}`;
+      locationStatus.textContent = `Position hämtad: ${state.latitude.toFixed(5)}, ${state.longitude.toFixed(5)}`;
     },
     (error) => {
       const errorTextByCode = {
-        1: "Platsatkomst nekades. Tillat plats i webblasaren.",
-        2: "Platsinformation ar inte tillganglig just nu.",
-        3: "Timeout vid hamtning av position. Forsok igen.",
+        1: "Platsåtkomst nekades. Tillåt plats i webbläsaren.",
+        2: "Platsinformation är inte tillgänglig just nu.",
+        3: "Timeout vid hämtning av position. Försök igen.",
       };
-      const hint = errorTextByCode[error.code] || "Okant fel vid hamtning av position.";
-      locationStatus.textContent = `${hint} Du kan ocksa fylla i manuell position.`;
+      const hint = errorTextByCode[error.code] || "Okänt fel vid hämtning av position.";
+      locationStatus.textContent = `${hint} Du kan också fylla i manuell position.`;
     },
     {
       enableHighAccuracy: true,
@@ -159,12 +156,12 @@ async function savePlace(event) {
   }
 
   if (state.latitude === null || state.longitude === null) {
-    locationStatus.textContent = "Tryck pa 'Hamta min plats' eller fyll i manuell position innan du sparar.";
+    locationStatus.textContent = "Tryck på 'Hämta min plats' eller fyll i manuell position innan du sparar.";
     return;
   }
 
   if (Number.isNaN(state.latitude) || Number.isNaN(state.longitude)) {
-    locationStatus.textContent = "Manuell position maste vara giltiga siffror.";
+    locationStatus.textContent = "Manuell position måste vara giltiga siffror.";
     return;
   }
 

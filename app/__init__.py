@@ -60,9 +60,12 @@ def init_db(database_path: str) -> None:
         connection.close()
 
 
-def create_app() -> Flask:
+def create_app(test_config: dict[str, object] | None = None) -> Flask:
     app = Flask(__name__)
     app.config["DATABASE"] = str(Path(app.instance_path) / "myplacses.sqlite")
+
+    if test_config:
+        app.config.update(test_config)
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     init_db(app.config["DATABASE"])
