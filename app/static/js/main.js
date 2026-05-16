@@ -10,11 +10,13 @@ const latestBox = document.getElementById("latest");
 const historyList = document.getElementById("history");
 
 function renderEntry(entry) {
+  const mapsUrl = `https://www.google.com/maps?q=${entry.latitude},${entry.longitude}`;
   const noteText = entry.note ? `<p>${entry.note}</p>` : "<p>Ingen anteckning.</p>";
   return `
     <strong>${entry.place_name}</strong>
     ${noteText}
     <div class="meta">Lat: ${entry.latitude.toFixed(5)}, Lng: ${entry.longitude.toFixed(5)} | ${entry.created_at}</div>
+    <p><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Oppna i Google Maps</a></p>
   `;
 }
 
