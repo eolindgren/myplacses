@@ -11,6 +11,10 @@
     <header>
       <h1>myplacses</h1>
       <p class="sub">Spara var du är och lägg till en anteckning.</p>
+      <div class="meta">Inloggad som: {{ username }}</div>
+      <form action="{{ url_for('logout') }}" method="post">
+        <button type="submit">Logga ut</button>
+      </form>
     </header>
 
     <section class="card">

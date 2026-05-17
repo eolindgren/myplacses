@@ -2,9 +2,25 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import datetime, timezone
+from functools import wraps
 from pathlib import Path
 
-from flask import Flask, current_app, g, jsonify, render_template, request
+from flask import (
+    Flask,
+    current_app,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from werkzeug.security import check_password_hash, generate_password_hash
+
+
+DEFAULT_USERNAME = "erik"
+DEFAULT_PASSWORD = "erik123"
 
 
 def get_db() -> sqlite3.Connection:
@@ -20,9 +36,34 @@ def close_db(_: object | None = None) -> None:
         db.close()
 
 
+def login_required(api: bool = False):
+    def decorator(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            if "user_id" not in session:
+                if api:
+                    return jsonify({"error": "authentication required"}), 401
+                return redirect(url_for("login"))
+            return view(*args, **kwargs)
+
+        return wrapped
+
+    return decorator
+
+
 def init_db(database_path: str) -> None:
     connection = sqlite3.connect(database_path)
     try:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS projects (
@@ -55,6 +96,16 @@ def init_db(database_path: str) -> None:
         connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_saved_places_project_id ON saved_places (project_id)"
         )
+
+        connection.execute(
+            "INSERT OR IGNORE INTO users (username, password_hash, created_at) VALUES (?, ?, ?)",
+            (
+                DEFAULT_USERNAME,
+                generate_password_hash(DEFAULT_PASSWORD),
+                datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            ),
+        )
+
         connection.commit()
     finally:
         connection.close()
@@ -62,6 +113,7 @@ def init_db(database_path: str) -> None:
 
 def create_app(test_config: dict[str, object] | None = None) -> Flask:
     app = Flask(__name__)
+    app.config["SECRET_KEY"] = "dev-secret-key-change-me"
     app.config["DATABASE"] = str(Path(app.instance_path) / "myplacses.sqlite")
 
     if test_config:
@@ -71,11 +123,42 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
     init_db(app.config["DATABASE"])
     app.teardown_appcontext(close_db)
 
+    @app.route("/login", methods=["GET", "POST"])
+    def login() -> str:
+        if request.method == "GET":
+            if "user_id" in session:
+                return redirect(url_for("index"))
+            return render_template("login.html", error=None)
+
+        username = str(request.form.get("username", "")).strip()
+        password = str(request.form.get("password", ""))
+
+        db = get_db()
+        user = db.execute(
+            "SELECT id, username, password_hash FROM users WHERE username = ?",
+            (username,),
+        ).fetchone()
+
+        if user is None or not check_password_hash(user["password_hash"], password):
+            return render_template("login.html", error="Fel användarnamn eller lösenord.")
+
+        session.clear()
+        session["user_id"] = user["id"]
+        session["username"] = user["username"]
+        return redirect(url_for("index"))
+
+    @app.post("/logout")
+    def logout() -> str:
+        session.clear()
+        return redirect(url_for("login"))
+
     @app.get("/")
+    @login_required()
     def index() -> str:
-        return render_template("index.html")
+        return render_template("index.html", username=session.get("username", ""))
 
     @app.get("/api/projects")
+    @login_required(api=True)
     def list_projects() -> tuple[dict[str, object], int]:
         db = get_db()
         rows = db.execute(
@@ -88,6 +171,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         return jsonify([dict(row) for row in rows]), 200
 
     @app.post("/api/projects")
+    @login_required(api=True)
     def create_project() -> tuple[dict[str, object], int]:
         payload = request.get_json(silent=True) or {}
         name = str(payload.get("name", "")).strip()
@@ -108,6 +192,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         return jsonify({"id": cursor.lastrowid, "name": name, "created_at": created_at}), 201
 
     @app.get("/api/location")
+    @login_required(api=True)
     def latest_location() -> tuple[str, int] | tuple[dict[str, object], int]:
         project_id = request.args.get("project_id", type=int)
         db = get_db()
@@ -138,6 +223,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         return jsonify(dict(row)), 200
 
     @app.get("/api/locations")
+    @login_required(api=True)
     def list_locations() -> tuple[dict[str, object], int]:
         project_id = request.args.get("project_id", type=int)
         db = get_db()
@@ -166,6 +252,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         return jsonify([dict(row) for row in rows]), 200
 
     @app.post("/api/location")
+    @login_required(api=True)
     def save_location() -> tuple[dict[str, object], int]:
         payload = request.get_json(silent=True) or {}
         place_name = str(payload.get("place_name", "")).strip()

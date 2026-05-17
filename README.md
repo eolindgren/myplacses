@@ -21,11 +21,17 @@ Mobilvanlig Flask-app for att spara plats och anteckning.
 - Hamta aktuell GPS-position via webblasaren
 - Spara platsnamn + anteckning
 - Visa senaste plats och historik
+- Inloggning kravs for att anvanda appen
 
 ## Kor appen
 
 - `python run.py`
 - Oppna sedan https://127.0.0.1:5000
+
+## Inloggning
+
+- Anvandarnamn: `erik`
+- Losenord: `erik123`
 
 ## Anvand i mobil
 

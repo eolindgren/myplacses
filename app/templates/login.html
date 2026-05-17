@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logga in | myplacses</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="card">
+      <h1>Logga in</h1>
+      <p class="sub">Ange dina uppgifter för att komma åt appen.</p>
+
+      {% if error %}
+      <p class="status">{{ error }}</p>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('login') }}">
+        <label for="username">Användarnamn</label>
+        <input id="username" name="username" type="text" required>
+
+        <label for="password">Lösenord</label>
+        <input id="password" name="password" type="password" required>
+
+        <div class="actions">
+          <button type="submit">Logga in</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

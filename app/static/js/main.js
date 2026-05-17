@@ -27,6 +27,10 @@ function renderEntry(entry) {
 
 async function loadProjects() {
   const response = await fetch("/api/projects");
+  if (response.status === 401) {
+    window.location.href = "/login";
+    return;
+  }
   if (!response.ok) {
     locationStatus.textContent = "Kunde inte hämta projektlistan.";
     return;
@@ -59,6 +63,10 @@ async function loadData() {
 
   const query = `?project_id=${state.selectedProjectId}`;
   const placesRes = await fetch(`/api/locations${query}`);
+  if (placesRes.status === 401) {
+    window.location.href = "/login";
+    return;
+  }
   if (!placesRes.ok) {
     return;
   }
@@ -95,6 +103,10 @@ async function createProject() {
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
     locationStatus.textContent = "Kunde inte skapa projekt. Namnet kanske redan finns.";
     return;
   }
@@ -182,6 +194,10 @@ async function savePlace(event) {
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
     locationStatus.textContent = "Kunde inte spara platsen.";
     return;
   }
